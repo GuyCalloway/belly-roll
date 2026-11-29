@@ -220,3 +220,37 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 1.
   .card { box-shadow: none; break-inside: avoid; }
   body { background: #fff; color: #000; }
 }
+
+/* ---- styles, goals, venue types, editing ---- */
+.muted { color: var(--muted); font-weight: 400; font-family: Inter, system-ui, sans-serif; font-size: 0.8rem; }
+fieldset.goals { border: 0; padding: 0; margin: 0; }
+fieldset.goals legend { font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem; }
+.goal-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+.goal-card {
+  flex-direction: row; align-items: flex-start; gap: 0.6rem; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 0.85rem; background: var(--bg);
+}
+.goal-card:has(input:checked) { border: 2px solid var(--accent); padding: calc(0.85rem - 1px); background: var(--accent-soft); }
+.goal-card input { margin-top: 0.2rem; accent-color: var(--accent); }
+.goal-card strong { display: block; font-family: Fraunces, serif; font-size: 1rem; }
+.goal-card small { color: var(--muted); font-weight: 400; }
+.type-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+.type-chip {
+  flex-direction: row; align-items: center; gap: 0.35rem; cursor: pointer; font-weight: 400; font-size: 0.85rem;
+  border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.75rem; background: var(--bg);
+}
+.type-chip:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.type-chip input { width: 0.95rem; height: 0.95rem; }
+.type-tag { font-family: Inter, system-ui, sans-serif; font-size: 0.72rem; font-weight: 500; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 0.1rem 0.5rem; margin-left: 0.25rem; white-space: nowrap; }
+.when.edit { align-items: flex-end; }
+.when.edit label { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+.when.edit select, .when.edit input { padding: 0.4rem 0.6rem; }
+.set-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.35rem; }
+.row-ctl { margin-left: auto; display: inline-flex; gap: 0.25rem; }
+.icon { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 8px; width: 1.8rem; height: 1.8rem; padding: 0; font-size: 0.8rem; }
+.icon:hover { color: var(--accent); border-color: var(--accent); }
+.add-own { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.add-own input[name="name"] { flex: 1 1 200px; }
+.add-own .short { width: 5.5rem; }
+.set-list { list-style: none; padding-left: 0; counter-reset: setn; }
+.set-list li::before { counter-increment: setn; content: counter(setn) "."; color: var(--muted); font-size: 0.85rem; min-width: 1.6rem; }

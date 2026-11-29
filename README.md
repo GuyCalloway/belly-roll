@@ -1,24 +1,45 @@
 # Belly Roll
 
-A small web app for a musician who wants to **start a trad session**. It finds pubs near you, ranks them for how likely they are to welcome a session, suggests a format and a set list, and gives you a plan and script for approaching the landlord.
+A web app for musicians who want to **start a jam in their community**, in any style and at any kind of venue. It finds venues near you, ranks them for your style and goal, suggests a format and set list, and gives you a plan and script for approaching the venue.
 
-## How it works
+## Who it's for
 
-1. **You:** your instrument, level, tradition (Irish, Scottish, old-time or mixed), tunes vs. songs, how many players you can count on, and your preferred night.
-2. **Pubs:** search a town or use your location. Pubs and bars come from OpenStreetMap (Overpass API). Each one gets a 0–100 suitability score with reasons:
-   - **Raises the score:** already hosts live or folk music, real ale, a traditional pub, walking distance.
-   - **Lowers the score:** sports screens, DJ/club nights, a bar rather than a pub, food-led (start after dinner).
-   - **Pub not on the map?** Add it by hand.
-3. **Format & tunes:** ranked formats (slow session, open session, hosted core session, singaround, tunes & songs, summer garden session). Each comes with how to run it, etiquette, and a suggested night and start time. You also get a set list shaped like a real night: warm-up, build, slow air, peak and closing song.
-   - **Tunes:** grouped by type in compatible keys and filtered to your level. Tunes one level up are marked *stretch* when the easy repertoire runs out.
-   - **Look-up:** each tune links to a search on thesession.org.
-   - **New tunes:** reshuffles the list.
-4. **Approach:** a six-step plan from "go in as a customer" to "review after 4 weeks", plus:
-   - an in-person script, an email draft and a poster blurb, all filled in with your details;
-   - tips tailored to the pub (match nights, food service, an existing session);
-   - licensing pointers.
+Pick the jam's **goal** and everything adapts to it:
 
-   You can save plans on your device (localStorage) or print them.
+| Goal | What changes |
+|---|---|
+| **Budding musicians** | Community spaces rank higher, plus learner formats (slow session, learners' jam, workshop + jam), easier songs, early starts, and safeguarding and newcomer tips |
+| **Pro local session** | Pubs with live music and arts centres rank higher, plus core-player and house-band formats, the full difficulty range, and advice on fees and door splits |
+| **Community** | Community centres, libraries and cafés rank higher, plus singalongs and family afternoon jams, chorus songs and accessibility |
+
+## Styles
+
+Traditional (Irish, Scottish, old-time, trad mix) or song-based (folk & acoustic, pop covers, blues, rock & indie, jazz, country & bluegrass, anything goes). Traditional styles build sets of tunes (jigs, reels and so on, in compatible keys). Song-based styles build a running order of songs with artist, key and feel, avoiding back-to-back keys and feels.
+
+## Venues
+
+The search covers pubs and bars, cafés, community centres and halls, gyms and sports halls, libraries, arts centres and music schools, and church and parish halls, all from OpenStreetMap. Each venue gets a 0–100 score with reasons. The score takes in venue type × goal, any existing music matching your style, loud styles vs. quiet spaces, sports screens, food service, accessibility and distance. You can also add a venue by hand.
+
+## The four steps
+
+1. **You:** name, instrument, goal, style, level, instrumental vs. songs, players you can count on, preferred night.
+2. **Venues:** search a town or use your location, and choose which kinds of venue to include.
+3. **Format & set list:** every format suited to your style, best fit first, any of them pickable.
+   - **Each format comes with:** how it runs, etiquette and gear needs.
+   - **Edit the timing:** night, start time and length.
+   - **Edit the set list:** remove items, move them up, shuffle, or add your own songs and tunes. Anything you add is saved for next time.
+   - **Look-up links:** tunes go to thesession.org, songs to a chord search.
+4. **Approach:** a step-by-step plan for the venue type:
+   - **Pub:** go in as a customer, find who decides, pitch at a quiet time.
+   - **Hall or gym:** room hire, check the room's acoustics, insurance and safeguarding, a door sub.
+   - **Café, library or arts centre:** each has its own plan.
+
+   You also get:
+   - tips tailored to the venue, goal and format;
+   - licensing pointers (Live Music Act, music licences for covers, public liability);
+   - an in-person script, an email and a poster, filled in with your details.
+
+   Save plans on your device or print them.
 
 ## Run it
 
@@ -35,23 +56,31 @@ npm start            # python3 -m http.server 8080
 npm test             # node --test, no dependencies
 ```
 
-The tests cover OSM parsing and dedupe, pub scoring, the format rules, set-list constraints across every format, tradition and level (no repeats, level caps, single-type sets), and the pitch text. Network calls are tested with a mocked `fetch`.
+The tests cover:
+- venue parsing and classification, and the Overpass query for each venue type;
+- scoring by goal and style, and format choice across goals, styles, crew size and venues;
+- set lists for every style × format × goal × level (no repeats, level caps, style membership), and custom songs;
+- night suggestions;
+- the pub, hall and amplified-format pitches.
 
 ## Layout
 
 ```
-index.html            UI shell (4 steps)
-css/styles.css        styles, light/dark
-js/app.js             DOM wiring, map (Leaflet), saved plans
-js/pubs.js            Overpass/Nominatim, pub traits & scoring
-js/planner.js         formats, night suggestion, set-list builder
-js/pitch.js           approach plan, script, email, poster
-js/data/repertoire.js tunes & songs (title, type, key, level, tradition)
-test/logic.test.js    unit tests
+index.html              UI shell (4 steps)
+css/styles.css          styles, light/dark
+js/app.js               DOM wiring, map (Leaflet), editing, saved plans
+js/venues.js            venue types, Overpass/Nominatim, traits & scoring
+js/planner.js           formats, night suggestion, set-list builders
+js/pitch.js             approach plan, tips, licensing, script, email, poster
+js/data/styles.js       styles and goals: add a style here
+js/data/repertoire.js   traditional tunes & songs
+js/data/songbook.js     song-based repertoire (title, artist, key, level, styles, feel)
+test/logic.test.js      unit tests
 ```
 
 ## Notes
 
-- Pub data © OpenStreetMap contributors. Coverage of tags like `live_music` varies, so treat the score as a starting point and visit the pub in person.
-- Nominatim and Overpass are free public services with fair-use limits. For heavy use, point `js/pubs.js` at your own instance.
-- The repertoire is a starter list of well-known session tunes and songs (titles only). Add your own to `js/data/repertoire.js`.
+- Venue data © OpenStreetMap contributors. Tags like `live_music` are patchy, so treat scores as a starting point and visit in person.
+- Nominatim and Overpass are free public services with fair-use limits.
+- The repertoire lists titles only. Keys are common jam keys, not necessarily the recorded key.
+- Licensing notes are pointers, not legal advice. Rules vary by country and council.
