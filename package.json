@@ -1,0 +1,11 @@
+{
+  "name": "belly-roll",
+  "version": "0.1.0",
+  "description": "Start a trad session: find local pubs, pick a format, build a set list, and pitch it to the landlord.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test test/*.test.js"
+  }
+}

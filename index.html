@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Belly Roll</title>
+  <meta name="description" content="Start a trad session: find a pub, pick a format and tunes, and pitch it to the landlord." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">♪</span>
+      <div>
+        <h1>Belly Roll</h1>
+        <p class="sub">Start a trad session at your local</p>
+      </div>
+    </div>
+    <nav class="steps" role="tablist">
+      <button role="tab" data-step="you" class="active"><span>1</span> You</button>
+      <button role="tab" data-step="pubs"><span>2</span> Pubs</button>
+      <button role="tab" data-step="plan"><span>3</span> Format &amp; tunes</button>
+      <button role="tab" data-step="pitch"><span>4</span> Approach</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- STEP 1 -->
+    <section id="step-you" class="step active">
+      <h2>Tell us about your session</h2>
+      <p class="lede">We'll use this to suggest a format, pick tunes at the right level and write your pitch.</p>
+      <form id="profile-form" class="card grid">
+        <label>Your name <input name="name" placeholder="e.g. Siobhán" /></label>
+        <label>Instrument <input name="instrument" placeholder="fiddle, whistle, box, guitar…" list="instruments" />
+          <datalist id="instruments">
+            <option>fiddle</option><option>tin whistle</option><option>flute</option><option>button accordion</option>
+            <option>concertina</option><option>uilleann pipes</option><option>banjo</option><option>mandolin</option>
+            <option>bouzouki</option><option>guitar</option><option>bodhrán</option><option>voice</option>
+          </datalist>
+        </label>
+        <label>Your level
+          <select name="level">
+            <option value="beginner">Learner: a handful of tunes</option>
+            <option value="intermediate" selected>Session player: can keep up</option>
+            <option value="advanced">Experienced: can lead all night</option>
+          </select>
+        </label>
+        <label>Tradition
+          <select name="tradition">
+            <option value="irish" selected>Irish</option>
+            <option value="scottish">Scottish</option>
+            <option value="oldtime">Old-time (American)</option>
+            <option value="mixed">Mixed / anything goes</option>
+          </select>
+        </label>
+        <label>Tunes or songs?
+          <select name="focus">
+            <option value="tunes" selected>Mostly tunes</option>
+            <option value="both">Tunes and songs</option>
+            <option value="songs">Mostly singing</option>
+          </select>
+        </label>
+        <label>Players you can already count on <input name="groupSize" type="number" min="0" max="30" value="2" /></label>
+        <label>Preferred night
+          <select name="night">
+            <option value="">Suggest one for me</option>
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option>
+            <option>Friday</option><option>Saturday</option><option>Sunday</option>
+          </select>
+        </label>
+        <div class="actions full"><button type="submit" class="primary">Find pubs →</button></div>
+      </form>
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="step-pubs" class="step">
+      <h2>Find a pub</h2>
+      <p class="lede">Pubs from OpenStreetMap, ranked by how likely they are to welcome a session.</p>
+      <div class="card search">
+        <form id="search-form" class="search-row">
+          <input name="place" placeholder="Town or neighbourhood, e.g. Ennis, Ireland" aria-label="Town or neighbourhood" />
+          <select name="radius" aria-label="Search radius">
+            <option value="1">1 km</option><option value="3" selected>3 km</option><option value="8">8 km</option><option value="15">15 km</option>
+          </select>
+          <button type="submit" class="primary">Search</button>
+          <button type="button" id="locate" class="ghost" title="Use my location">📍 Near me</button>
+        </form>
+        <p id="search-status" class="status" role="status"></p>
+      </div>
+      <div class="pubs-layout">
+        <div id="map" class="map" aria-label="Map of pubs"></div>
+        <div>
+          <ol id="pub-list" class="pub-list"></ol>
+          <details class="card manual">
+            <summary>Know a pub that isn't listed? Add it by hand</summary>
+            <form id="manual-form" class="grid">
+              <label class="full">Pub name <input name="name" required /></label>
+              <label class="check"><input type="checkbox" name="liveMusic" /> Has live music</label>
+              <label class="check"><input type="checkbox" name="trad" /> Folk/trad already</label>
+              <label class="check"><input type="checkbox" name="food" /> Food-led</label>
+              <label class="check"><input type="checkbox" name="sports" /> Sports on TV</label>
+              <label class="check"><input type="checkbox" name="garden" /> Beer garden</label>
+              <label class="check"><input type="checkbox" name="realAle" /> Real ale</label>
+              <div class="actions full"><button class="primary" type="submit">Add &amp; plan</button></div>
+            </form>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="step-plan" class="step">
+      <div id="plan-empty" class="empty">Pick a pub first, then we'll suggest how to run the night.</div>
+      <div id="plan-body" hidden>
+        <h2>Your session at <span data-bind="pubName"></span></h2>
+        <div id="pub-summary" class="chips"></div>
+        <h3>Suggested formats</h3>
+        <div id="format-cards" class="format-cards"></div>
+        <div class="card" id="format-detail"></div>
+        <div class="card">
+          <div class="row-between">
+            <h3>Set list</h3>
+            <div class="btns">
+              <button id="reshuffle" class="ghost">🔀 New tunes</button>
+              <button id="copy-sets" class="ghost">Copy</button>
+            </div>
+          </div>
+          <ol id="set-list" class="set-list"></ol>
+          <p class="hint">Look tunes up on <a href="https://thesession.org" target="_blank" rel="noopener">thesession.org</a> for settings and recordings. Click a tune to search for it.</p>
+        </div>
+        <div class="actions"><button class="primary" data-goto="pitch">How to approach the pub →</button></div>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section id="step-pitch" class="step">
+      <div id="pitch-empty" class="empty">Pick a pub and format first.</div>
+      <div id="pitch-body" hidden>
+        <h2>Approaching <span data-bind="pubName"></span></h2>
+        <div class="card contact" id="contact-card"></div>
+        <label class="inline">Manager's name, if you know it <input id="contact-name" placeholder="optional" /></label>
+        <h3>Game plan</h3>
+        <ol id="steps-timeline" class="timeline"></ol>
+        <div class="two-col">
+          <div class="card">
+            <div class="row-between"><h3>What to say in person</h3><button class="ghost" data-copy="script-text">Copy</button></div>
+            <pre id="script-text" class="script"></pre>
+          </div>
+          <div class="card">
+            <div class="row-between"><h3>Email / message</h3><button class="ghost" data-copy="message-text">Copy</button></div>
+            <pre id="message-text" class="script"></pre>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Tips that win landlords over</h3>
+            <ul id="tips"></ul>
+          </div>
+          <div class="card">
+            <div class="row-between"><h3>Poster / social post</h3><button class="ghost" data-copy="poster-text">Copy</button></div>
+            <pre id="poster-text" class="poster"></pre>
+          </div>
+        </div>
+        <details class="card">
+          <summary>Licensing: what to check</summary>
+          <ul id="legal"></ul>
+        </details>
+        <div class="actions">
+          <button id="save-plan" class="primary">Save this plan</button>
+          <button id="print-plan" class="ghost">Print</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="saved card" id="saved-wrap" hidden>
+      <h3>Saved plans</h3>
+      <ul id="saved-list"></ul>
+    </section>
+  </main>
+
+  <footer>
+    Pub data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.
+    Always check a pub's details in person: map data can be out of date.
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

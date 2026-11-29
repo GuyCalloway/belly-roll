@@ -1,0 +1,136 @@
+// Common session repertoire. Titles, types and the key most sessions play them in.
+// level: 1 = learner-friendly staple, 2 = standard session tune, 3 = harder / less common.
+// tradition: irish | scottish | oldtime (English/sea songs are tagged 'english').
+
+export const TUNES = [
+  // Irish jigs
+  { name: "The Kesh", type: "jig", key: "G", level: 1, tradition: "irish" },
+  { name: "Saddle the Pony", type: "jig", key: "G", level: 1, tradition: "irish" },
+  { name: "Tobin's Jig", type: "jig", key: "D", level: 1, tradition: "irish" },
+  { name: "Haste to the Wedding", type: "jig", key: "D", level: 1, tradition: "irish" },
+  { name: "Out on the Ocean", type: "jig", key: "G", level: 2, tradition: "irish" },
+  { name: "Morrison's Jig", type: "jig", key: "Em", level: 2, tradition: "irish" },
+  { name: "The Swallowtail Jig", type: "jig", key: "Em", level: 2, tradition: "irish" },
+  { name: "Connaughtman's Rambles", type: "jig", key: "D", level: 2, tradition: "irish" },
+  { name: "Banish Misfortune", type: "jig", key: "D", level: 2, tradition: "irish" },
+  { name: "The Cliffs of Moher", type: "jig", key: "Am", level: 2, tradition: "irish" },
+  { name: "The Rakes of Kildare", type: "jig", key: "Am", level: 2, tradition: "irish" },
+  { name: "The Lark in the Morning", type: "jig", key: "D", level: 3, tradition: "irish" },
+  // Slip jigs
+  { name: "The Butterfly", type: "slip jig", key: "Em", level: 2, tradition: "irish" },
+  { name: "The Kid on the Mountain", type: "slip jig", key: "Em", level: 2, tradition: "irish" },
+  { name: "A Fig for a Kiss", type: "slip jig", key: "Em", level: 2, tradition: "irish" },
+  // Irish reels
+  { name: "The Silver Spear", type: "reel", key: "D", level: 1, tradition: "irish" },
+  { name: "The Merry Blacksmith", type: "reel", key: "D", level: 1, tradition: "irish" },
+  { name: "Miss McLeod's", type: "reel", key: "G", level: 1, tradition: "irish" },
+  { name: "The Sally Gardens", type: "reel", key: "G", level: 1, tradition: "irish" },
+  { name: "Drowsy Maggie", type: "reel", key: "Em", level: 2, tradition: "irish" },
+  { name: "The Maid Behind the Bar", type: "reel", key: "D", level: 2, tradition: "irish" },
+  { name: "Cooley's Reel", type: "reel", key: "Em", level: 2, tradition: "irish" },
+  { name: "The Wise Maid", type: "reel", key: "D", level: 2, tradition: "irish" },
+  { name: "The Concertina Reel", type: "reel", key: "D", level: 2, tradition: "irish" },
+  { name: "Toss the Feathers", type: "reel", key: "Em", level: 3, tradition: "irish" },
+  { name: "The Bucks of Oranmore", type: "reel", key: "D", level: 3, tradition: "irish" },
+  { name: "The Musical Priest", type: "reel", key: "Bm", level: 3, tradition: "irish" },
+  { name: "The Earl's Chair", type: "reel", key: "D", level: 3, tradition: "irish" },
+  // Polkas & slides
+  { name: "John Ryan's Polka", type: "polka", key: "D", level: 1, tradition: "irish" },
+  { name: "Britches Full of Stitches", type: "polka", key: "A", level: 1, tradition: "irish" },
+  { name: "The Kerry Polka", type: "polka", key: "D", level: 1, tradition: "irish" },
+  { name: "Maggie in the Woods", type: "polka", key: "G", level: 1, tradition: "irish" },
+  { name: "The Rakes of Mallow", type: "polka", key: "G", level: 1, tradition: "irish" },
+  { name: "Ballydesmond Polka No. 1", type: "polka", key: "Am", level: 2, tradition: "irish" },
+  { name: "Merrily Kiss the Quaker", type: "slide", key: "G", level: 1, tradition: "irish" },
+  { name: "Dennis Murphy's Slide", type: "slide", key: "D", level: 2, tradition: "irish" },
+  { name: "The Star Above the Garter", type: "slide", key: "D", level: 2, tradition: "irish" },
+  // Hornpipes
+  { name: "The Harvest Home", type: "hornpipe", key: "D", level: 2, tradition: "irish" },
+  { name: "The Boys of Bluehill", type: "hornpipe", key: "D", level: 2, tradition: "irish" },
+  { name: "Off to California", type: "hornpipe", key: "G", level: 2, tradition: "irish" },
+  { name: "The Rights of Man", type: "hornpipe", key: "Em", level: 2, tradition: "irish" },
+  // Airs / O'Carolan / waltzes
+  { name: "Sí Bheag, Sí Mhór", type: "air", key: "D", level: 1, tradition: "irish" },
+  { name: "Planxty Irwin", type: "air", key: "G", level: 2, tradition: "irish" },
+  { name: "The South Wind", type: "waltz", key: "G", level: 1, tradition: "irish" },
+  { name: "Carolan's Concerto", type: "air", key: "D", level: 3, tradition: "irish" },
+
+  // Scottish
+  { name: "Scotland the Brave", type: "march", key: "A", level: 1, tradition: "scottish" },
+  { name: "Bonnie Dundee", type: "jig", key: "G", level: 1, tradition: "scottish" },
+  { name: "The Barren Rocks of Aden", type: "march", key: "A", level: 2, tradition: "scottish" },
+  { name: "The Atholl Highlanders", type: "jig", key: "A", level: 2, tradition: "scottish" },
+  { name: "The High Road to Linton", type: "reel", key: "A", level: 2, tradition: "scottish" },
+  { name: "Mairi's Wedding", type: "reel", key: "G", level: 1, tradition: "scottish" },
+  { name: "The Mason's Apron", type: "reel", key: "A", level: 3, tradition: "scottish" },
+  { name: "The Marquis of Huntly's Farewell", type: "strathspey", key: "A", level: 3, tradition: "scottish" },
+  { name: "Speed the Plough", type: "reel", key: "A", level: 1, tradition: "scottish" },
+  { name: "Ye Banks and Braes", type: "waltz", key: "D", level: 1, tradition: "scottish" },
+  { name: "Cock o' the North", type: "jig", key: "A", level: 1, tradition: "scottish" },
+  { name: "The Skye Boat Song", type: "waltz", key: "G", level: 1, tradition: "scottish" },
+  { name: "The Hundred Pipers", type: "jig", key: "G", level: 1, tradition: "scottish" },
+  { name: "Corn Rigs", type: "jig", key: "D", level: 1, tradition: "scottish" },
+  { name: "Mrs MacLeod of Raasay", type: "reel", key: "A", level: 1, tradition: "scottish" },
+  { name: "Jenny Dang the Weaver", type: "reel", key: "D", level: 2, tradition: "scottish" },
+  { name: "The Rose Among the Heather", type: "reel", key: "D", level: 2, tradition: "scottish" },
+  { name: "The Black Bear", type: "march", key: "A", level: 2, tradition: "scottish" },
+  { name: "The Drunken Piper", type: "march", key: "A", level: 2, tradition: "scottish" },
+
+  // Old-time (usually played one tune at a time, many times through)
+  { name: "Soldier's Joy", type: "breakdown", key: "D", level: 1, tradition: "oldtime" },
+  { name: "Angeline the Baker", type: "breakdown", key: "D", level: 1, tradition: "oldtime" },
+  { name: "Arkansas Traveler", type: "breakdown", key: "D", level: 1, tradition: "oldtime" },
+  { name: "Sail Away Ladies", type: "breakdown", key: "D", level: 1, tradition: "oldtime" },
+  { name: "Old Joe Clark", type: "breakdown", key: "A", level: 1, tradition: "oldtime" },
+  { name: "Cripple Creek", type: "breakdown", key: "A", level: 1, tradition: "oldtime" },
+  { name: "Whiskey Before Breakfast", type: "breakdown", key: "D", level: 2, tradition: "oldtime" },
+  { name: "Red Haired Boy", type: "breakdown", key: "A", level: 2, tradition: "oldtime" },
+  { name: "Cluck Old Hen", type: "breakdown", key: "A", level: 2, tradition: "oldtime" },
+  { name: "Salt Creek", type: "breakdown", key: "A", level: 2, tradition: "oldtime" },
+  { name: "Big Sciota", type: "breakdown", key: "G", level: 2, tradition: "oldtime" },
+  { name: "Bonaparte's Retreat", type: "breakdown", key: "D", level: 3, tradition: "oldtime" },
+];
+
+// role: opener | chorus | ballad | closer. chorus = easy for the room to join in.
+export const SONGS = [
+  { name: "The Wild Rover", tradition: "irish", chorus: true, role: "opener" },
+  { name: "Whiskey in the Jar", tradition: "irish", chorus: true, role: "chorus" },
+  { name: "The Star of the County Down", tradition: "irish", chorus: true, role: "chorus" },
+  { name: "The Holy Ground", tradition: "irish", chorus: true, role: "chorus" },
+  { name: "Óró Sé do Bheatha 'Bhaile", tradition: "irish", chorus: true, role: "chorus" },
+  { name: "Mo Ghile Mear", tradition: "irish", chorus: true, role: "chorus" },
+  { name: "The Rocky Road to Dublin", tradition: "irish", chorus: true, role: "chorus" },
+  { name: "Spancil Hill", tradition: "irish", chorus: false, role: "ballad" },
+  { name: "Carrickfergus", tradition: "irish", chorus: false, role: "ballad" },
+  { name: "Arthur McBride", tradition: "irish", chorus: false, role: "ballad" },
+  { name: "The Lakes of Pontchartrain", tradition: "irish", chorus: false, role: "ballad" },
+  { name: "The Parting Glass", tradition: "irish", chorus: false, role: "closer" },
+
+  { name: "Mairi's Wedding", tradition: "scottish", chorus: true, role: "opener" },
+  { name: "Loch Lomond", tradition: "scottish", chorus: true, role: "chorus" },
+  { name: "The Skye Boat Song", tradition: "scottish", chorus: true, role: "chorus" },
+  { name: "Wild Mountain Thyme", tradition: "scottish", chorus: true, role: "chorus" },
+  { name: "The Bonnie Lass o' Fyvie", tradition: "scottish", chorus: true, role: "chorus" },
+  { name: "Ae Fond Kiss", tradition: "scottish", chorus: false, role: "ballad" },
+  { name: "Ye Jacobites by Name", tradition: "scottish", chorus: false, role: "ballad" },
+  { name: "Auld Lang Syne", tradition: "scottish", chorus: true, role: "closer" },
+
+  { name: "South Australia", tradition: "english", chorus: true, role: "opener" },
+  { name: "Haul Away Joe", tradition: "english", chorus: true, role: "chorus" },
+  { name: "The Leaving of Liverpool", tradition: "english", chorus: true, role: "chorus" },
+  { name: "The Wellerman", tradition: "english", chorus: true, role: "chorus" },
+  { name: "Leave Her, Johnny", tradition: "english", chorus: true, role: "closer" },
+
+  { name: "Shady Grove", tradition: "oldtime", chorus: true, role: "opener" },
+  { name: "Cluck Old Hen", tradition: "oldtime", chorus: true, role: "chorus" },
+  { name: "Little Birdie", tradition: "oldtime", chorus: true, role: "chorus" },
+  { name: "Wayfaring Stranger", tradition: "oldtime", chorus: false, role: "ballad" },
+  { name: "Down in the Valley", tradition: "oldtime", chorus: true, role: "closer" },
+];
+
+export const TRADITIONS = {
+  irish: "Irish",
+  scottish: "Scottish",
+  oldtime: "Old-time (American)",
+  mixed: "Mixed / anything goes",
+};
