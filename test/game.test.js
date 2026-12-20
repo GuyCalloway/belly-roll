@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OnsetDetector, HitClassifier, extractFeatures, fft, WIN, PRE } from "../drum/js/detect.js";
+import { OnsetDetector, HitClassifier, extractFeatures, fft, WIN, PRE } from "../js/detect.js";
 import { rng, hit, track } from "./synth-hits.js";
 
 const SR = 48000;
@@ -69,7 +69,7 @@ test("classifier learns four synthetic sounds from six examples each", () => {
   assert.deepEqual(new HitClassifier(JSON.parse(JSON.stringify(clf))).examples.length, 24);
 });
 
-import { LEVELS, makeChart, Judge, WINDOWS, calibrationOffset } from "../drum/js/game.js";
+import { LEVELS, makeChart, Judge, WINDOWS, calibrationOffset } from "../js/game.js";
 
 test("charts respect lanes, count-in and detector lockout", () => {
   for (const level of LEVELS) {

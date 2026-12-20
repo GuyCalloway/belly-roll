@@ -1,7 +1,7 @@
 {
   "name": "belly-roll",
-  "version": "0.1.0",
-  "description": "Start a trad session: find local pubs, pick a format, build a set list, and pitch it to the landlord.",
+  "version": "0.2.0",
+  "description": "Belly Roll: a rhythm game you play by drumming on your body. The phone mic tells your thumps, slaps, claps and snaps apart.",
   "type": "module",
   "private": true,
   "scripts": {
