@@ -113,3 +113,47 @@ test("calibration takes the median offset and needs four hits", () => {
   assert.equal(calibrationOffset(clicks, [0.09, 0.7, 1.31, 1.88, 2.49, 2.75], 0.6).toFixed(2), "0.09");
   assert.equal(calibrationOffset(clicks, [0.1, 0.7], 0.6), null);
 });
+
+import { parseChord, voiceChord, arrange, SONGS, PARTS, midiToHz } from "../js/harmony.js";
+
+test("chord symbols parse, with extensions and slash bass", () => {
+  const c = parseChord("Bbmaj9/D");
+  assert.equal(c.root, 10);
+  assert.equal(c.bass, 2);
+  assert.deepEqual([...c.tones].sort((a, b) => a - b), [0, 2, 5, 9, 10]);
+  assert.deepEqual(parseChord("F#m7").tones, [6, 9, 1, 4]);
+  assert.throws(() => parseChord("Hmaj7"));
+  assert.equal(Math.round(midiToHz(69)), 440);
+});
+
+test("every song voices cleanly: in range, in order, chord tones, smooth", () => {
+  for (const [id, song] of Object.entries(SONGS)) {
+    const events = arrange(song, 16);
+    assert.equal(events[0].vowel, "mm", "count-in hums");
+    assert.equal(events.at(-1).beat, 4 + 16 * 4, `${id} ends after the last bar`);
+    let prev = null;
+    for (const e of events) {
+      const chord = parseChord(e.symbol);
+      assert.equal(e.notes[0] % 12, chord.bass, `${id} ${e.symbol} bass`);
+      e.notes.forEach((n, i) => {
+        assert.ok(n >= PARTS[i].lo && n <= PARTS[i].hi, `${id} ${e.symbol} ${PARTS[i].id} in range`);
+        assert.ok(chord.tones.includes(n % 12), `${id} ${e.symbol} chord tone`);
+        if (i > 0) assert.ok(n > e.notes[i - 1], `${id} ${e.symbol} parts in order`);
+        if (i > 1) assert.ok(n - e.notes[i - 1] <= 12, `${id} ${e.symbol} spacing`);
+      });
+      const pcs = e.notes.slice(1).map((n) => n % 12);
+      const kept = chord.colour.filter((c) => pcs.includes(c)).length;
+      assert.ok(kept >= Math.min(chord.colour.length, 3), `${id} ${e.symbol} keeps its colour tones`);
+      if (prev) for (let i = 1; i < 5; i++) assert.ok(Math.abs(e.notes[i] - prev[i]) <= 7, `${id} ${e.symbol} ${PARTS[i].id} moves smoothly`);
+      prev = e.notes;
+    }
+  }
+});
+
+test("voicing is deterministic and follows the previous chord", () => {
+  const a = voiceChord(parseChord("Cmaj7"));
+  assert.deepEqual(a, voiceChord(parseChord("Cmaj7")));
+  const b = voiceChord(parseChord("Am7"), a);
+  const moved = b.slice(1).reduce((s, n, i) => s + Math.abs(n - a[i + 1]), 0);
+  assert.ok(moved <= 6, `Cmaj7 -> Am7 upper voices move ${moved} semitones`);
+});

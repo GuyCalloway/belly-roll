@@ -1,5 +1,7 @@
 import { OnsetDetector, HitClassifier, SOUNDS } from "./detect.js";
 import { LEVELS, makeChart, Judge, calibrationOffset } from "./game.js";
+import { SONGS } from "./harmony.js";
+import { scheduleChoir } from "./choir.js";
 
 const $ = (s) => document.querySelector(s);
 const KEY = "bellyroll.drum.";
@@ -19,8 +21,6 @@ const set = {
   sens: load("sens", 12),
   offsets: load("offsets", {}), // ms per mode
   chosen: load("chosen", ["thump", "clap"]),
-  click: load("click", true),
-  guide: load("guide", false),
 };
 const persist = () => Object.entries(set).forEach(([k, v]) => save(k, v));
 
@@ -71,19 +71,6 @@ function onHit(h) {
 
 // ---------------- synth out ----------------
 
-let noiseBuf;
-function noise() {
-  const ctx = state.ctx;
-  if (!noiseBuf) {
-    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const d = noiseBuf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
-  const n = ctx.createBufferSource();
-  n.buffer = noiseBuf;
-  return n;
-}
-
 function env(dest, t, peak, attack, decay) {
   const g = state.ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
@@ -110,81 +97,31 @@ function tone(dest, t, type, freq, peak, attack, decay, filter) {
   o.stop(t + attack + decay + 0.05);
 }
 
-function noiseHit(dest, t, type, freq, q, peak, decay) {
-  const n = noise(), f = state.ctx.createBiquadFilter();
-  f.type = type;
-  f.frequency.value = freq;
-  f.Q.value = q;
-  n.connect(f).connect(env(dest, t, peak, 0.002, decay));
-  n.start(t, Math.random() * 0.5);
-  n.stop(t + decay + 0.05);
-}
-
 const click = (d, t, accent) => tone(d, t, "square", accent ? 1600 : 1100, accent ? 0.25 : 0.15, 0.001, 0.03);
-const GUIDE = {
-  thump: (d, t) => tone(d, t, "sine", 95, 0.5, 0.003, 0.15),
-  slap: (d, t) => noiseHit(d, t, "bandpass", 700, 1.2, 0.5, 0.06),
-  clap: (d, t) => noiseHit(d, t, "bandpass", 1500, 0.9, 0.5, 0.08),
-  snap: (d, t) => noiseHit(d, t, "highpass", 3000, 0.7, 0.4, 0.025),
-};
 
-// A minor loop: i, VI, III, VII. [bass, chord]
-const PROG = [[110, [220, 261.63, 329.63]], [87.31, [174.61, 220, 261.63]], [130.81, [261.63, 329.63, 392]], [98, [196, 246.94, 293.66]]];
-
+// The backing is a choir singing the song's harmony; the player's drumming is
+// the only rhythm. It's the same in headphones and through the speaker,
+// because it has no attacks for the mic to mistake for hits.
 function scheduleBacking(play) {
-  const { ctx } = state, { chart } = play, spb = chart.spb, t0 = play.start;
+  const { ctx } = state;
   const out = ctx.createGain();
   out.connect(ctx.destination);
   play.out = out;
-  const beats = Math.round(chart.length / spb);
-  if (set.mode === "headphones") {
-    // Full band: clicks, hats, plucked bass and chord stabs. Fine in headphones.
-    for (let b = 0; b < beats; b++) {
-      const t = t0 + b * spb;
-      if (b < 4 || set.click) click(out, t, b % 4 === 0);
-      if (b < 4 || b >= beats - 1) continue;
-      const [bass, chord] = PROG[Math.floor((b - 4) / 4) % 4];
-      tone(out, t, "triangle", bass, 0.35, 0.005, spb * 0.8, 900);
-      tone(out, t + spb / 2, "triangle", bass * 2, 0.2, 0.005, spb * 0.4, 900);
-      if ((b - 4) % 4 === 0) chord.forEach((f) => tone(out, t, "sawtooth", f, 0.05, 0.01, spb * 3.6, 1400));
-      noiseHit(out, t + spb / 2, "highpass", 7000, 0.7, 0.06, 0.03);
-    }
-    if (set.guide) for (const n of chart.notes) GUIDE[play.labels[n.lane]](out, t0 + n.t);
-  } else if (set.mode === "speaker") {
-    // Nothing with an attack, so the mic has nothing to mistake for a hit:
-    // held voices that glide between chords and swell gently on each beat.
-    const end = t0 + chart.length;
-    const amp = ctx.createGain();
-    amp.gain.setValueAtTime(0, t0);
-    amp.gain.linearRampToValueAtTime(0.12, t0 + 4 * spb);
-    amp.gain.setValueAtTime(0.12, end - 1);
-    amp.gain.linearRampToValueAtTime(0, end);
-    amp.connect(out);
-    const lfo = ctx.createOscillator(), depth = ctx.createGain();
-    lfo.frequency.value = 1 / spb;
-    depth.gain.value = 0.04;
-    lfo.connect(depth).connect(amp.gain);
-    lfo.start(t0 - spb / 4); // sine peaks a quarter period in: on the beat
-    lfo.stop(end);
-    // Pure sines at unequal levels: harmonics of close chord tones would beat
-    // against each other, and those fast dips and swells look like attacks.
-    const voices = [0, 1, 2, 3].map((v) => {
-      const o = ctx.createOscillator();
-      o.type = "sine";
-      const g = ctx.createGain();
-      g.gain.value = [1.2, 0.5, 0.3, 0.2][v];
-      o.connect(g).connect(amp);
-      o.start(t0);
-      o.stop(end + 0.1);
-      return o;
-    });
-    const bars = Math.ceil(chart.length / (4 * spb));
-    for (let bar = 0; bar < bars; bar++) {
-      const [bass, chord] = PROG[Math.max(0, bar - 1) % 4];
-      const freqs = [bass, ...chord];
-      voices.forEach((o, v) => (bar === 0 ? o.frequency.setValueAtTime(freqs[v], t0) : o.frequency.setTargetAtTime(freqs[v], t0 + bar * 4 * spb - 0.05, 0.03)));
-    }
-  }
+  if (set.mode === "silent") return;
+  const level = play.chart.level ?? LEVELS[0];
+  play.choir = scheduleChoir(ctx, out, {
+    song: SONGS[level.id] ?? SONGS.heartbeat,
+    bars: play.bars ?? level.bars,
+    spb: play.chart.spb,
+    t0: play.start,
+  });
+}
+
+function fadeBacking(play, fade) {
+  if (!play?.out) return;
+  play.choir?.stop(state.ctx.currentTime, fade);
+  const out = play.out;
+  setTimeout(() => out.disconnect(), fade * 2500);
 }
 
 // ---------------- sounds (training) ----------------
@@ -306,7 +243,7 @@ function speakerCheck() {
   if (state.mode !== "idle") return;
   const ctx = state.ctx, t0 = ctx.currentTime + 0.4;
   const blips = Array.from({ length: 6 }, (_, i) => t0 + i * 0.5);
-  const fake = { chart: { spb: 0.6, length: 7, notes: [] }, start: t0 + 3.2, labels: [] };
+  const fake = { chart: { spb: 0.6, length: 7, notes: [], level: LEVELS[0] }, bars: 2, start: t0 + 3.2, labels: [] };
   const out = ctx.createGain();
   out.connect(ctx.destination);
   blips.forEach((t) => click(out, t, true));
@@ -319,7 +256,7 @@ function speakerCheck() {
   setTimeout(() => {
     state.mode = "idle";
     out.disconnect();
-    fake.out.disconnect();
+    fadeBacking(fake, 0.3);
     btn.disabled = false;
     btn.textContent = "Speaker check";
     const lag = state.cal.hits.filter((h) => h < fake.start).map((h) => h - blips.reduce((a, b) => (Math.abs(h - b) < Math.abs(h - a) ? b : a))).filter((d) => d > 0 && d < 0.4).sort((a, b) => a - b);
@@ -386,7 +323,7 @@ function playHit(h) {
 function stopPlay(finished) {
   const p = state.play;
   if (!p) return;
-  p.out?.disconnect();
+  fadeBacking(p, finished ? 1.5 : 0.3);
   state.mode = "idle";
   if (!finished) { $("#playCard").hidden = true; return; }
   const s = p.judge.summary();
@@ -504,10 +441,9 @@ function renderMode() {
   document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("primary", b.dataset.mode === set.mode));
   $("#aecRow").hidden = set.mode !== "speaker";
   $("#aec").checked = set.aec;
-  $("#hpOnly").hidden = set.mode !== "headphones";
   $("#modeNote").textContent = {
-    headphones: "Full backing track with a click. Wired headphones are best; Bluetooth adds delay, which calibration corrects.",
-    speaker: "The backing is held chords that swell on the beat, with no drums or clicks, so the mic can't mistake it for your hits. Run the speaker check once, and keep the volume moderate.",
+    headphones: "A choir sings the harmony and your drumming is the beat. Wired headphones are best; Bluetooth adds delay, which calibration corrects.",
+    speaker: "The same choir through the speaker. It glides between chords with no sharp starts, so the mic doesn't mistake it for your hits. Run the speaker check once, and keep the volume moderate.",
     silent: "No sound from the phone: notes and a visual count-in only. Good for quiet rooms and the most reliable detection.",
   }[set.mode];
   renderOffset();
@@ -552,10 +488,6 @@ $("#sens").oninput = (e) => {
 $("#offset").oninput = (e) => { set.offsets[set.mode] = +e.target.value; persist(); renderOffset(); };
 $("#calib").onclick = calibrate;
 $("#speakerCheck").onclick = speakerCheck;
-$("#click").checked = set.click;
-$("#click").onchange = (e) => { set.click = e.target.checked; persist(); };
-$("#guide").checked = set.guide;
-$("#guide").onchange = (e) => { set.guide = e.target.checked; persist(); };
 $("#stop").onclick = () => stopPlay(false);
 
 // For automated checks: render backing offline and inspect state.

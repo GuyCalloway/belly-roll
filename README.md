@@ -14,7 +14,7 @@ ES modules and the mic need HTTP. A phone allows mic access only over HTTPS, so 
 1. **Pick a mode:** 🎧 headphones (best), 🔈 phone speaker, or 🔇 no music.
 2. **Teach it your sounds:** record 6 hits each of 2–4 sounds. The self-test shows whether they're told apart.
 3. **Calibrate:** clap along to 16 clicks (or flashes). In speaker mode, also run the speaker check.
-4. **Play:** four songs, from *Heartbeat* (2 sounds, 76 BPM) to *Juba Shuffle* (4 sounds, 104 BPM).
+4. **Play:** a choir sings and you're the drummer. Four songs, from *Heartbeat* (2 sounds, 76 BPM) to *Juba Shuffle* (4 sounds, 104 BPM).
 
 Everything stays on the device: no audio is recorded or uploaded. Your trained sounds and settings are saved in the browser.
 
@@ -29,8 +29,6 @@ The tests cover onset timing, the classifier, charts, judging and calibration, u
 ## Status
 
 This is a prototype built to check the idea is feasible. It looks feasible: timing from a phone mic is solved by calibration, and 2–3 body sounds can be told apart when each player trains on their own sounds. The real design constraint is **the game's own music leaking into the mic**, so there are three play modes. Whether *real* chest, thigh and clap sounds separate as cleanly as the synthetic ones hasn't been tested yet; see [Risks](#risks-and-open-questions) and [Next steps](#suggested-next-steps).
-
-> Belly Roll used to be a jam-session planner (venue finder, set lists, venue pitch). It was retired in favour of this game. Its last version is commit `976d000` if you need it.
 
 ## How it works
 
@@ -59,21 +57,34 @@ All of these use **synthetic** hits (filtered noise and decaying sines standing 
 | Steady noise at −40 dBFS, or very soft hits | 0 false hits |
 | Backing music under the hits (bass pulse every beat): −30 dB / −20 dB / −12 dB | recall 99 % / 89 % / 70 %; extra hits 0 at every level |
 | **Headphone backing** (drums, bass, click) played through a speaker into the mic | **~4 false hits a second**: unplayable |
-| **Speaker-mode backing**, same test, music louder than the hits | **0–3 false hits** a song after the count-in |
+| Early speaker backing (sine chords swelling on the beat), same test | 0–3 false hits a song after the count-in |
+| **Choir backing**, all four songs, music louder than the hits | **0 false hits** after the count-in |
+| Hits over the choir (Juba Shuffle, 133 notes), choir peak −24 / −18 / −12 / −6 dBFS | recall 99 % / 98 % / 86 % / 68 %; right sound 99 % / 96 % / 87 % / 88 %; extra hits 0 |
 
-The last two rows are the key finding, and they shaped the design.
+These rows are the key finding, and they shaped the design. Drums and clicks in the backing are heard as hits, so **the backing is a choir with no attacks, and the player is the whole rhythm section**. It is safe through the speaker as long as the volume is moderate.
+
+## The choir
+
+The backing is a synthesized choir singing each song's harmony. There are no drums, clicks or sound effects: your body drumming is the beat.
+
+- **Five parts** (bass, tenor, alto, mezzo, soprano), each sung by three "singers" with slight detuning and their own vibrato, which gives an ensemble sound rather than a synth pad.
+- **Vowels:** a soft glottal-style waveform through formant filters for *mm*, *oo*, *oh* and *ah*. The count-in is hummed, verses sit on *oo* and *oh*, and the fill bar of each phrase opens to *ah*.
+- **Harmony** (`js/harmony.js`): each song has its own progression with extended chords, such as a gospel turnaround in D (Dmaj9, Bm7, Gmaj7, A7sus4–A7), an Aeolian song with a Phrygian half-cadence, an Eb gospel tune, and a D Dorian vamp. A voice-leading search moves each part as little as possible, keeps the chord's colour tones (3rds, 7ths, 9ths), avoids semitone rubs and keeps the parts in order.
+- **No attacks:** chords change by legato glides, with singers slightly out of sync. Phrases swell and fall over seconds, and a 3-second hall reverb smooths everything. That is why the mic doesn't hear it as hits.
+
+Calibration still uses short clicks, because it needs sharp sounds to time against. They play only during calibration.
 
 ## Three ways to play
 
 | Mode | Backing | Calibration | Trade-off |
 |---|---|---|---|
-| 🎧 **Headphones** | Full band: plucked bass, chord stabs, hi-hat, click, optional guide sound per note | Clap along to clicks | Best experience. Bluetooth adds ~150–300 ms, which calibration absorbs, but some devices drift. |
-| 🔈 **Phone speaker** | Held sine chords that glide between changes and swell on each beat. No drums, no clicks, visual count-in. | Clap along, plus a **speaker check**: test blips measure speaker→mic delay without a human, then 6 s of backing counts false hits and raises sensitivity if needed | Works anywhere. The music has to be "attack-free", and loud music masks soft hits. Musically, *you* are the drummer, which suits the concept. |
+| 🎧 **Headphones** | The choir, with a visual count-in | Clap along to clicks | Best experience: nothing leaks into the mic. Bluetooth adds ~150–300 ms, which calibration absorbs, but some devices drift. |
+| 🔈 **Phone speaker** | The same choir, with a visual count-in | Clap along, plus a **speaker check**: test blips measure speaker→mic delay without a human, then a few seconds of choir counts false hits and raises sensitivity if needed | Works anywhere. Keep the volume moderate, because a loud choir masks soft hits. |
 | 🔇 **No music** | Silent, visual only | Clap with on-screen flashes | Most reliable detection. Less fun, but good for practice and quiet places. |
 
 Speaker mode also has an optional **browser echo cancellation** switch. In theory it removes the game's audio from the mic. In practice it is built for voice and may soften hits and add delay, so it's off by default and worth testing per device.
 
-Why the speaker backing had to change: the first version (triangle-wave chords) still caused 9–18 false hits a song. The cause was close chord tones whose harmonics *beat*, giving fast amplitude dips and swells that look like attacks. Pure sines at unequal levels, plus a noise floor that falls slowly instead of diving into each dip, fixed it.
+How the backing got here: an early triangle-wave pad caused 9–18 false hits a song. Close chord tones whose harmonics *beat* made fast amplitude dips and swells that looked like attacks. A detector noise floor that falls slowly, instead of diving into each dip, fixed most of it. The choir's many detuned voices and reverb smooth out what was left.
 
 ## Risks and open questions
 
@@ -112,10 +123,12 @@ Research that backs the approach:
 
 ```
 index.html              UI: mode, training, calibration, songs, lab
-js/app.js               mic, synth backing for each mode, game loop, canvas highway
+js/app.js               mic, modes, calibration, game loop, canvas highway
+js/choir.js             synthesized choir: formant vowels, ensemble, reverb
+js/harmony.js           chord symbols, song progressions, voice leading
 js/detect.js            onset detection, features, few-shot k-NN classifier
 js/game.js              levels, chart generation, judging, calibration maths
 js/capture-worklet.js   AudioWorklet that streams mic samples with clock stamps
-test/game.test.js       detector, classifier, chart and judge tests (synthetic hits)
+test/game.test.js       detector, classifier, chart, judge and harmony tests
 test/synth-hits.js      synthetic thump/slap/clap/snap generator
 ```
