@@ -2,6 +2,10 @@
 
 A web app for musicians who want to **start a jam in their community**, in any style and at any kind of venue. It finds venues near you, ranks them for your style and goal, suggests a format and set list, and gives you a plan and script for approaching the venue.
 
+## Experiment: body-drum rhythm game
+
+[`drum/`](drum/) holds a prototype and feasibility write-up for a highway rhythm game that you play by drumming on your body. The phone mic tells chest thumps, thigh slaps, claps and snaps apart. Open <http://localhost:8080/drum/> after `npm start`. See [drum/README.md](drum/README.md) for the findings.
+
 ## Who it's for
 
 Pick the jam's **goal** and everything adapts to it:
